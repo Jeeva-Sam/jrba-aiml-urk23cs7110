@@ -93,9 +93,6 @@ def test_churn_rate_invalid_column():
 
 
 
-# AI-assisted (ChatGPT), checked by me.
-# Additional tests for the ticket classification module.
-
 from tickets import (
     clean_text,
     build_text_model,
@@ -141,3 +138,12 @@ def test_ticket_human_escalation():
 
     assert category == "needs_human"
     assert 0 <= probability <= 1
+
+
+from ml_utils import encode_labels
+
+
+def test_encode_labels_handles_case_and_spaces():
+    assert encode_labels(["Yes", " no ", "YES", "No"]) == [
+        1, 0, 1, 0
+    ]
