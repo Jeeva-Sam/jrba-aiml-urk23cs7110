@@ -147,3 +147,28 @@ def test_encode_labels_handles_case_and_spaces():
     assert encode_labels(["Yes", " no ", "YES", "No"]) == [
         1, 0, 1, 0
     ]
+
+
+import numpy as np
+from ml_utils import split_and_scale
+
+
+
+def test_split_and_scale_fits_training_data_only():
+    X = np.arange(80, dtype=float).reshape(40, 2)
+    y = np.array([0, 1] * 20)
+
+    # Recreate the expected training split using the same settings.
+    from sklearn.model_selection import train_test_split
+
+    expected_X_train, expected_X_test, _, _ = train_test_split(
+        X, y, test_size=0.25, random_state=42, stratify=y
+    )
+
+    X_train, X_test, y_train, y_test, scaler = split_and_scale(X, y)
+
+    assert len(X_train) == 30
+    assert len(X_test) == 10
+    assert np.allclose(scaler.mean_, expected_X_train.mean(axis=0))
+    assert np.allclose(X_train.mean(axis=0), 0, atol=1e-10)
+    assert np.sum(y_test) == 5
