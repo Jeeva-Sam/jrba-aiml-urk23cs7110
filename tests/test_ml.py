@@ -180,3 +180,14 @@ from ml_utils import apply_threshold
 def test_apply_threshold_includes_equal_threshold():
     assert apply_threshold([0.2, 0.5, 0.71]) == [0, 1, 1]
     assert apply_threshold([0.3, 0.29], threshold=0.3) == [1, 0]
+
+
+from ml_utils import confusion_counts
+
+
+def test_confusion_counts():
+    y_true = [0, 0, 0, 0, 1, 1, 1, 1]
+    y_pred = [0, 0, 0, 1, 0, 0, 1, 1]
+
+    assert confusion_counts(y_true, y_pred) == (3, 1, 2, 2)
+    
