@@ -66,7 +66,9 @@ def precision_recall(y_true, y_pred):
 
 
 def f1(precision, recall):
-    """F1 = the harmonic mean of precision and recall. 0.0 when both are 0."""
     if precision + recall == 0:
         return 0.0
-    return round((precision + recall) / 2, 3)
+
+    return round(
+        (2 * precision * recall) / (precision + recall), 3
+    )

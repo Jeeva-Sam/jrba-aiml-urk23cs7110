@@ -198,3 +198,11 @@ from ml_utils import precision_recall
 def test_precision_recall_handles_zero_division():
     assert precision_recall([0, 0], [0, 0]) == (0.0, 0.0)
     assert precision_recall([1, 0], [0, 0]) == (0.0, 0.0)
+
+from ml_utils import f1
+
+
+def test_f1_uses_harmonic_mean():
+    assert f1(0.5, 1.0) == 0.667
+    assert f1(0.8, 0.444) == 0.571
+    assert f1(0.0, 0.0) == 0.0
