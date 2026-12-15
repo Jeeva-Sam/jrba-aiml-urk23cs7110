@@ -1,0 +1,143 @@
+
+import pandas as pd
+import pytest
+
+import prep
+
+
+def test_load_raw():
+    # AI-assisted (ChatGPT), checked by me.
+    df = prep.load_raw("data/customers.csv")
+    assert len(df) == 621
+    assert df.shape[1] == 13
+
+
+def test_clean_customers_row_count():
+    # AI-assisted (ChatGPT), checked by me.
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+    assert len(cleaned) == 600
+
+
+def test_clean_customers_churn_values():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+    assert set(cleaned["churned"].unique()) == {0, 1}
+
+
+def test_clean_customers_missing_tenure():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+    assert cleaned["tenure_months"].isna().sum() == 0
+    assert (cleaned["tenure_months"] > 0).all()
+
+
+def test_clean_customers_missing_speed():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+    assert cleaned["avg_speed_mbps"].isna().sum() == 31
+
+
+def test_clean_customers_duplicate_ids():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+    assert cleaned["customer_id"].duplicated().sum() == 0
+
+
+def test_clean_customers_monthly_fee():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+    assert cleaned["monthly_fee"].dtype == "int64"
+    assert cleaned["monthly_fee"].min() > 0
+
+
+def test_clean_customers_count_columns():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+
+    columns = [
+        "outages_last_3m",
+        "support_calls_last_3m",
+        "late_payments_last_6m"
+    ]
+
+    for column in columns:
+        assert cleaned[column].dtype == "int64"
+
+
+def test_clean_customers_original_unchanged():
+    raw = prep.load_raw("data/customers.csv")
+    original = raw.copy(deep=True)
+
+    prep.clean_customers(raw)
+
+    pd.testing.assert_frame_equal(raw, original)
+
+
+def test_churn_rate_by():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+
+    result = prep.churn_rate_by(cleaned, "plan")
+
+    assert set(result.index) == {"Basic", "Plus", "Pro"}
+    assert result.between(0, 100).all()
+
+
+def test_churn_rate_invalid_column():
+    raw = prep.load_raw("data/customers.csv")
+    cleaned = prep.clean_customers(raw)
+
+    with pytest.raises(KeyError):
+        prep.churn_rate_by(cleaned, "invalid_column")
+
+
+
+# AI-assisted (ChatGPT), checked by me.
+# Additional tests for the ticket classification module.
+
+from tickets import (
+    clean_text,
+    build_text_model,
+    train_and_evaluate,
+    top_words,
+    predict_ticket
+)
+
+
+def test_ticket_clean_text():
+    assert clean_text(" NET not working!!! Since 9AM... ") == "net not working since 9am"
+
+
+def test_ticket_model_pipeline():
+    model = build_text_model()
+    assert "tfidf" in model.named_steps
+    assert "nb" in model.named_steps
+
+
+def test_ticket_training_metrics():
+    df = pd.read_csv("data/tickets.csv")
+    model, metrics, X_test, y_test = train_and_evaluate(df)
+
+    assert len(X_test) == 60
+    assert metrics["accuracy"] == 0.967
+    assert metrics["macro_f1"] == 0.963
+
+
+def test_ticket_top_words():
+    df = pd.read_csv("data/tickets.csv")
+    model, metrics, X_test, y_test = train_and_evaluate(df)
+
+    assert top_words(model, "no_connection", 3) == [
+        "internet", "no", "no internet"
+    ]
+
+
+def test_ticket_human_escalation():
+    df = pd.read_csv("data/tickets.csv")
+    model, metrics, X_test, y_test = train_and_evaluate(df)
+
+    category, probability = predict_ticket(model, "hello")
+
+    assert category == "needs_human"
+    assert 0 <= probability <= 1
