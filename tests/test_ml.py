@@ -190,4 +190,11 @@ def test_confusion_counts():
     y_pred = [0, 0, 0, 1, 0, 0, 1, 1]
 
     assert confusion_counts(y_true, y_pred) == (3, 1, 2, 2)
-    
+
+
+from ml_utils import precision_recall
+
+
+def test_precision_recall_handles_zero_division():
+    assert precision_recall([0, 0], [0, 0]) == (0.0, 0.0)
+    assert precision_recall([1, 0], [0, 0]) == (0.0, 0.0)
