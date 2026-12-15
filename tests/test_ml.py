@@ -172,3 +172,11 @@ def test_split_and_scale_fits_training_data_only():
     assert np.allclose(scaler.mean_, expected_X_train.mean(axis=0))
     assert np.allclose(X_train.mean(axis=0), 0, atol=1e-10)
     assert np.sum(y_test) == 5
+
+
+from ml_utils import apply_threshold
+
+
+def test_apply_threshold_includes_equal_threshold():
+    assert apply_threshold([0.2, 0.5, 0.71]) == [0, 1, 1]
+    assert apply_threshold([0.3, 0.29], threshold=0.3) == [1, 0]
